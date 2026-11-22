@@ -197,8 +197,6 @@ function displayList() {
 			itemName.textContent = `${item.name}`
 			itemName.classList.add("completed")
 
-			const buttonsDiv = document.createElement("div")
-
 			const cost = document.createElement("span")
 			cost.id = "cost"
 			cost.innerText = item.cost + " Taka"
@@ -212,11 +210,6 @@ function displayList() {
 			const deleteButton = document.createElement("button")
 			deleteButton.textContent = "\u2715"
 			deleteButton.addEventListener("click", () => deleteItem(checkedIdices[idx], deleteButton))
-
-			buttonsDiv.appendChild(cost)
-			buttonsDiv.appendChild(clearButton)
-			buttonsDiv.appendChild(deleteButton)
-
 			div.appendChild(img)
 			div.appendChild(itemName)
 

@@ -276,6 +276,7 @@ img {
 
 .completed {
   text-decoration: line-through;
+  color: var(--color-on-surface-variant)
 }
 
 #cost {
