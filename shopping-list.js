@@ -305,6 +305,7 @@ function displayUncheckedList(uncheckedList, uncheckedIdices) {
 			dragHandle.disabled = true
 		} else {
 			dragHandle.addEventListener("pointerdown", (event) => startItemDrag(event, li, dragHandle))
+			dragHandle.addEventListener("contextmenu", (event) => event.preventDefault())
 		}
 
 		const doneButton = document.createElement("button")
@@ -517,6 +518,10 @@ function startItemDrag(event, li, handle) {
 		currentClientY = moveEvent.clientY
 	}
 
+	function preventTouchScroll(touchEvent) {
+		if (touchEvent.cancelable) touchEvent.preventDefault()
+	}
+
 	function finishDrag(endEvent) {
 		if (endEvent && endEvent.pointerId !== undefined && endEvent.pointerId !== event.pointerId) return
 		if (!isDragging) return
@@ -524,6 +529,7 @@ function startItemDrag(event, li, handle) {
 		window.removeEventListener("pointerup", finishDrag)
 		window.removeEventListener("pointercancel", finishDrag)
 		window.removeEventListener("blur", finishDrag)
+		window.removeEventListener("touchmove", preventTouchScroll)
 		if (rafId) cancelAnimationFrame(rafId)
 		try {
 			if (handle.hasPointerCapture(event.pointerId)) {
@@ -579,6 +585,7 @@ function startItemDrag(event, li, handle) {
 	window.addEventListener("pointerup", finishDrag)
 	window.addEventListener("pointercancel", finishDrag)
 	window.addEventListener("blur", finishDrag)
+	window.addEventListener("touchmove", preventTouchScroll, { passive: false })
 }
 
 fetchUserAndShoppingList()

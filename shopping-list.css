@@ -163,8 +163,8 @@ li div button {
 }
 
 #shoppingList li > div {
-  grid-template-columns: 24px 1fr auto auto;
-  column-gap: 8px;
+  grid-template-columns: 32px 1fr auto auto;
+  column-gap: 6px;
 }
 
 #shoppingList li > div > span {
@@ -176,18 +176,26 @@ li div button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
+  margin: -4px 0 -4px -6px;
   padding: 0;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   background: transparent;
   color: var(--color-on-surface-variant);
-  opacity: 0.55;
+  opacity: 0.6;
   cursor: grab;
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   flex-shrink: 0;
   transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.dragHandle svg {
+  pointer-events: none;
 }
 
 .dragHandle:hover:not(:disabled) {
@@ -208,6 +216,9 @@ li div button {
 body.is-dragging {
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+  overscroll-behavior: none;
   cursor: grabbing;
 }
 
