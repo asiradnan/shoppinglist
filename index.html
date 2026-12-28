@@ -53,13 +53,15 @@
 
             </ul>
             <hr id="hr" class="vanish">
-            <div class="smallHeadingBeforeList vanish" id="checkedListHeading">
-                <h4>Done  <span id="doneCount"></span></h4>
-                <p id="totalCost">Total: <span id="totalAmount"></span></p>
-            </div>
-            <ul id="checkedList">
+            <details id="checkedListDetails" class="vanish">
+                <summary class="smallHeadingBeforeList" id="checkedListHeading">
+                    <span class="doneLabel">Done <span id="doneCount"></span></span>
+                    <span id="totalCost">Total: <span id="totalAmount"></span></span>
+                </summary>
+                <ul id="checkedList">
 
-            </ul>
+                </ul>
+            </details>
         </section>
 
     </main>

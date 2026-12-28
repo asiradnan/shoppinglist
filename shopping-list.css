@@ -162,12 +162,73 @@ li div button {
   transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
 }
 
-li div button:not(.doneButton):not(#clearButton):hover:not(:disabled) {
+#shoppingList li > div {
+  grid-template-columns: 24px 1fr auto auto;
+  column-gap: 8px;
+}
+
+#shoppingList li > div > span {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.dragHandle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  opacity: 0.55;
+  cursor: grab;
+  touch-action: none;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.dragHandle:hover:not(:disabled) {
+  opacity: 1;
+  background-color: var(--color-surface-container-low);
+  color: var(--color-on-surface);
+}
+
+.dragHandle:active:not(:disabled) {
+  cursor: grabbing;
+}
+
+.dragHandle:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+body.is-dragging {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grabbing;
+}
+
+li.item-dragging {
+  position: relative;
+  z-index: 20;
+  will-change: transform;
+}
+
+li.item-dragging > div {
+  box-shadow: 0 10px 24px rgba(60, 50, 44, 0.16);
+  border-color: var(--color-primary);
+  background-color: var(--color-surface-container-lowest);
+}
+
+li div button:not(.doneButton):not(#clearButton):not(.dragHandle):hover:not(:disabled) {
   background-color: var(--color-peach);
   color: var(--color-secondary);
 }
 
-li div button:not(.doneButton):not(#clearButton):active:not(:disabled) {
+li div button:not(.doneButton):not(#clearButton):not(.dragHandle):active:not(:disabled) {
   transform: scale(0.92);
 }
 
@@ -231,6 +292,8 @@ hr {
   color: var(--color-on-surface-variant);
   padding: 4px 12px;
   border-radius: 12px;
+  font-size: 0.85rem;
+  font-style: normal;
   font-weight: 500;
 }
 
@@ -241,17 +304,72 @@ hr {
 }
 
 #checkedListHeading {
-  margin: 4% 0 4% 0;
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 6px 8px;
+  border-radius: 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease;
 }
 
-#checkedListHeading h4 {
-  color: var(--color-on-surface-variant);
+#checkedList {
+  margin-top: 8px;
+}
+
+#checkedListHeading::-webkit-details-marker {
+  display: none;
+}
+
+#checkedListHeading:hover {
+  background-color: var(--color-surface-container-low);
+}
+
+#checkedListHeading .doneLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1rem;
+  font-style: normal;
   font-weight: 600;
-  margin: 0;
+  color: var(--color-on-surface-variant);
 }
 
-#checkedListHeading p {
-  margin: 0;
+#checkedListHeading .doneLabel::before {
+  content: "";
+  inline-size: 1em;
+  block-size: 1em;
+  flex-shrink: 0;
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z'/%3E%3C/svg%3E") no-repeat center / contain;
+  rotate: -90deg;
+}
+
+#checkedListDetails[open] > #checkedListHeading .doneLabel::before {
+  rotate: 0deg;
+}
+
+#checkedListDetails::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+#checkedListDetails:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #checkedListHeading .doneLabel::before {
+    transition: rotate 0.2s ease;
+  }
+
+  #checkedListDetails::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 0.25s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
 }
 
 #checkedListDiv {
@@ -407,6 +525,15 @@ li.item-unchecking {
   overflow: hidden;
   pointer-events: none;
   animation: item-uncheck-out 0.26s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+li.item-pending > div {
+  opacity: 0.7;
+}
+
+li.item-pending button:disabled {
+  opacity: 0.5;
+  cursor: wait;
 }
 
 li.item-entering {
