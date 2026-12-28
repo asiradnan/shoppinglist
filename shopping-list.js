@@ -305,6 +305,7 @@ function displayUncheckedList(uncheckedList, uncheckedIdices) {
 			dragHandle.disabled = true
 		} else {
 			dragHandle.addEventListener("pointerdown", (event) => startItemDrag(event, li, dragHandle))
+			dragHandle.addEventListener("touchstart", (event) => event.preventDefault(), { passive: false })
 			dragHandle.addEventListener("contextmenu", (event) => event.preventDefault())
 		}
 
