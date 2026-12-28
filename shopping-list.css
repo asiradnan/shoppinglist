@@ -217,6 +217,11 @@ li.item-dragging {
   will-change: transform;
 }
 
+#shoppingList.list-dragging > li:not(.item-dragging) {
+  transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
+  will-change: transform;
+}
+
 li.item-dragging > div {
   box-shadow: 0 10px 24px rgba(60, 50, 44, 0.16);
   border-color: var(--color-primary);

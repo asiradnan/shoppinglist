@@ -410,119 +410,145 @@ async function persistItemOrder(familyId, orderedIds, previousList) {
 	}
 }
 
-function animateSiblingSwap(el, topBefore) {
-	const topAfter = el.getBoundingClientRect().top
-	const delta = topBefore - topAfter
-	if (!delta) return
-	el.style.transition = "none"
-	el.style.transform = `translateY(${delta}px)`
-	requestAnimationFrame(() => {
-		el.style.transition = "transform 180ms cubic-bezier(0.2, 0, 0, 1)"
-		el.style.transform = ""
-		el.addEventListener("transitionend", () => {
-			el.style.transition = ""
-		}, { once: true })
-	})
-}
-
 function startItemDrag(event, li, handle) {
+	if (isDragging) return
 	if (event.pointerType === "mouse" && event.button !== 0) return
-	if (shoppingListDisplay.children.length < 2) return
+	const listItems = Array.from(shoppingListDisplay.children)
+	if (listItems.length < 2) return
 
 	event.preventDefault()
 	isDragging = true
-	handle.setPointerCapture(event.pointerId)
+	try {
+		handle.setPointerCapture(event.pointerId)
+	} catch (_) { }
 
-	const initialOrder = Array.from(shoppingListDisplay.children).map((el) => el.dataset.itemId)
-	let anchorY = event.clientY
+	// Snapshot all item positions once on pointerdown — zero layout reads during drag
+	const startScrollY = window.scrollY
+	const items = listItems.map((el) => {
+		const rect = el.getBoundingClientRect()
+		const top = rect.top + startScrollY
+		return {
+			el,
+			id: el.dataset.itemId,
+			top,
+			height: rect.height,
+			center: top + rect.height / 2
+		}
+	})
+
+	const dragIndex = items.findIndex((item) => item.el === li)
+	if (dragIndex === -1) {
+		isDragging = false
+		return
+	}
+
+	const gap = items.length > 1 ? Math.max(0, items[1].top - (items[0].top + items[0].height)) : 0
+	const dragSlotHeight = items[dragIndex].height + gap
+	const minDelta = items[0].top - items[dragIndex].top - 12
+	const maxDelta = (items[items.length - 1].top + items[items.length - 1].height) - (items[dragIndex].top + items[dragIndex].height) + 12
+
+	const startClientY = event.clientY
 	let currentClientY = event.clientY
-	let autoScrollRaf = null
+	let targetIndex = dragIndex
+	let rafId = null
 
 	li.classList.add("item-dragging")
+	shoppingListDisplay.classList.add("list-dragging")
 	document.body.classList.add("is-dragging")
 
-	function updatePosition() {
-		li.style.transform = `translateY(${currentClientY - anchorY}px)`
-
-		const dragRect = li.getBoundingClientRect()
-		const dragCenterY = dragRect.top + dragRect.height / 2
-
-		const prev = li.previousElementSibling
-		if (prev) {
-			const prevRect = prev.getBoundingClientRect()
-			if (dragCenterY < prevRect.top + prevRect.height / 2) {
-				const liTopBefore = dragRect.top
-				const prevTopBefore = prevRect.top
-				shoppingListDisplay.insertBefore(li, prev)
-				const liTopAfter = li.getBoundingClientRect().top
-				anchorY += liTopAfter - liTopBefore
-				li.style.transform = `translateY(${currentClientY - anchorY}px)`
-				animateSiblingSwap(prev, prevTopBefore)
-				return
-			}
-		}
-
-		const next = li.nextElementSibling
-		if (next) {
-			const nextRect = next.getBoundingClientRect()
-			if (dragCenterY > nextRect.top + nextRect.height / 2) {
-				const liTopBefore = dragRect.top
-				const nextTopBefore = nextRect.top
-				shoppingListDisplay.insertBefore(next, li)
-				const liTopAfter = li.getBoundingClientRect().top
-				anchorY += liTopAfter - liTopBefore
-				li.style.transform = `translateY(${currentClientY - anchorY}px)`
-				animateSiblingSwap(next, nextTopBefore)
-			}
-		}
-	}
-
-	function runAutoScroll() {
+	function renderFrame() {
 		if (!isDragging) return
+
+		// Auto-scroll near top/bottom edges of viewport
 		const edgeThreshold = 72
-		const maxStep = 10
-		let scrollByY = 0
+		const maxStep = 12
 		if (currentClientY < edgeThreshold) {
-			scrollByY = -Math.ceil(((edgeThreshold - currentClientY) / edgeThreshold) * maxStep)
+			const step = -Math.ceil(((edgeThreshold - currentClientY) / edgeThreshold) * maxStep)
+			window.scrollBy(0, step)
 		} else if (currentClientY > window.innerHeight - edgeThreshold) {
-			scrollByY = Math.ceil(((currentClientY - (window.innerHeight - edgeThreshold)) / edgeThreshold) * maxStep)
+			const step = Math.ceil(((currentClientY - (window.innerHeight - edgeThreshold)) / edgeThreshold) * maxStep)
+			window.scrollBy(0, step)
 		}
-		if (scrollByY !== 0) {
-			const prevScrollY = window.scrollY
-			window.scrollBy(0, scrollByY)
-			const actualScroll = window.scrollY - prevScrollY
-			if (actualScroll !== 0) {
-				anchorY -= actualScroll
-				updatePosition()
+
+		const rawDeltaY = (currentClientY - startClientY) + (window.scrollY - startScrollY)
+		const deltaY = Math.max(minDelta, Math.min(maxDelta, rawDeltaY))
+		li.style.transform = `translate3d(0, ${deltaY}px, 0)`
+
+		const dragCenterY = items[dragIndex].center + deltaY
+		let nextTarget = dragIndex
+		if (deltaY < 0) {
+			for (let i = dragIndex - 1; i >= 0; i--) {
+				if (dragCenterY < items[i].center) {
+					nextTarget = i
+				} else {
+					break
+				}
+			}
+		} else if (deltaY > 0) {
+			for (let i = dragIndex + 1; i < items.length; i++) {
+				if (dragCenterY > items[i].center) {
+					nextTarget = i
+				} else {
+					break
+				}
 			}
 		}
-		autoScrollRaf = requestAnimationFrame(runAutoScroll)
+
+		if (nextTarget !== targetIndex) {
+			targetIndex = nextTarget
+			for (let i = 0; i < items.length; i++) {
+				if (i === dragIndex) continue
+				if (dragIndex < targetIndex && i > dragIndex && i <= targetIndex) {
+					items[i].el.style.transform = `translate3d(0, ${-dragSlotHeight}px, 0)`
+				} else if (dragIndex > targetIndex && i >= targetIndex && i < dragIndex) {
+					items[i].el.style.transform = `translate3d(0, ${dragSlotHeight}px, 0)`
+				} else {
+					items[i].el.style.transform = ""
+				}
+			}
+		}
+
+		rafId = requestAnimationFrame(renderFrame)
 	}
-	autoScrollRaf = requestAnimationFrame(runAutoScroll)
+	rafId = requestAnimationFrame(renderFrame)
 
 	function onPointerMove(moveEvent) {
 		if (moveEvent.pointerId !== event.pointerId) return
 		currentClientY = moveEvent.clientY
-		updatePosition()
 	}
 
 	function finishDrag(endEvent) {
-		if (endEvent.pointerId !== event.pointerId) return
-		handle.removeEventListener("pointermove", onPointerMove)
-		handle.removeEventListener("pointerup", finishDrag)
-		handle.removeEventListener("pointercancel", finishDrag)
-		if (autoScrollRaf) cancelAnimationFrame(autoScrollRaf)
+		if (endEvent && endEvent.pointerId !== undefined && endEvent.pointerId !== event.pointerId) return
+		if (!isDragging) return
+		window.removeEventListener("pointermove", onPointerMove)
+		window.removeEventListener("pointerup", finishDrag)
+		window.removeEventListener("pointercancel", finishDrag)
+		window.removeEventListener("blur", finishDrag)
+		if (rafId) cancelAnimationFrame(rafId)
+		try {
+			if (handle.hasPointerCapture(event.pointerId)) {
+				handle.releasePointerCapture(event.pointerId)
+			}
+		} catch (_) { }
 
 		isDragging = false
+		shoppingListDisplay.classList.remove("list-dragging")
 		li.classList.remove("item-dragging")
 		document.body.classList.remove("is-dragging")
-		li.style.transform = ""
+		for (const item of items) {
+			item.el.style.transform = ""
+		}
 
-		const finalDomIds = Array.from(shoppingListDisplay.children).map((el) => el.dataset.itemId)
-		const orderChanged = finalDomIds.some((id, idx) => id !== initialOrder[idx])
+		if (targetIndex !== dragIndex) {
+			// Single DOM move on drop
+			if (targetIndex < dragIndex) {
+				shoppingListDisplay.insertBefore(li, items[targetIndex].el)
+			} else {
+				shoppingListDisplay.insertBefore(li, items[targetIndex].el.nextSibling)
+			}
 
-		if (orderChanged) {
 			const previousList = [...shoppingList]
+			const finalDomIds = Array.from(shoppingListDisplay.children).map((el) => el.dataset.itemId)
 			const itemById = new Map(shoppingList.map((item) => [String(item.id), item]))
 			const reorderedUnchecked = finalDomIds
 				.map((id) => itemById.get(id))
@@ -549,9 +575,10 @@ function startItemDrag(event, li, handle) {
 		}
 	}
 
-	handle.addEventListener("pointermove", onPointerMove)
-	handle.addEventListener("pointerup", finishDrag)
-	handle.addEventListener("pointercancel", finishDrag)
+	window.addEventListener("pointermove", onPointerMove)
+	window.addEventListener("pointerup", finishDrag)
+	window.addEventListener("pointercancel", finishDrag)
+	window.addEventListener("blur", finishDrag)
 }
 
 fetchUserAndShoppingList()
