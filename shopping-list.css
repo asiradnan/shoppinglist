@@ -608,3 +608,91 @@ li.item-entering {
     transform: translateY(0) scale(1);
   }
 }
+
+@media (min-width: 640px) {
+  #headerWithFamilyName {
+    font-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.65rem);
+    margin: 16px 0 0 0;
+  }
+
+  form {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px;
+    margin: 18px 0 24px;
+    grid-template-columns: 1fr auto;
+    column-gap: 10px;
+  }
+
+  form button {
+    padding: 10px 22px;
+    font-size: 0.9rem;
+  }
+
+  main section {
+    width: 100%;
+    margin: 0;
+  }
+
+  li {
+    margin-bottom: 10px;
+  }
+
+  li > div {
+    padding: 10px 14px;
+    font-size: 0.95rem;
+  }
+
+  #shoppingList li > div {
+    grid-template-columns: 32px 1fr auto auto;
+    column-gap: 10px;
+  }
+
+  .doneButton {
+    width: auto;
+    min-width: 82px;
+    padding: 6px 14px;
+    font-size: 0.85rem;
+  }
+
+  .smallHeadingBeforeList h4,
+  #checkedListHeading .doneLabel {
+    font-size: 1.05rem;
+  }
+
+  .smallHeadingBeforeList span {
+    font-size: 0.85rem;
+  }
+
+  #checkedListHeading {
+    margin: 16px 0 0;
+    padding: 8px 10px;
+  }
+
+  #checkedList {
+    margin-top: 10px;
+  }
+
+  #checkedListDiv {
+    grid-template-columns: 28px 1fr auto auto auto;
+    column-gap: 12px;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+  }
+
+  #cost {
+    font-size: 0.8rem;
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+
+  #clearButton {
+    font-size: 0.8rem;
+    padding: 5px 12px;
+  }
+
+  .emptyState {
+    padding: 48px 28px;
+    margin: 24px auto;
+  }
+}
