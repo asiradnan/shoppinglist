@@ -84,20 +84,19 @@ ul {
 }
 
 #activeChip {
-    font-weight: 400;
     font-size: 0.75rem;
     background-color: var(--color-matcha-light);
-    padding: 4px 8px;
+    padding: 4px 10px;
     border-radius: 16px;
-    color: var(--color-on-surface);
+    color: var(--color-primary);
     font-weight: 600;
 }
 
 .buttonsDiv {
     display: grid;
     grid-template-columns: 56% auto;
-    column-gap: 4px;
-    margin-top: 2px;
+    column-gap: 6px;
+    margin-top: 6px;
 }
 
 li button {
@@ -105,16 +104,18 @@ li button {
     align-items: center;
     justify-content: center;
     border-radius: 20px;
-    padding: 6px;
+    padding: 6px 12px;
     font-size: 0.8rem;
-    background-color: var(--color-outline-variant);
+    font-weight: 600;
+    background-color: var(--color-primary);
+    color: var(--color-surface-container-lowest);
     border: none;
     cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease, filter 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, filter 0.15s ease;
 }
 
 li button:hover:not(:disabled) {
-    filter: brightness(0.95);
+    filter: brightness(1.06);
 }
 
 li button:active:not(:disabled) {
@@ -123,10 +124,20 @@ li button:active:not(:disabled) {
 
 .buttonsDiv button:disabled {
     cursor: default;
+    background-color: var(--color-matcha-light);
+    color: var(--color-primary);
 }
 
 .detailButton {
-    background-color: var(--color-peach);
+    background-color: var(--color-surface-container-low);
+    color: var(--color-on-surface);
+    border: 1px solid var(--color-outline-variant);
+    font-weight: 500;
+}
+
+.detailButton:hover:not(:disabled) {
+    background-color: var(--color-outline-variant);
+    filter: none;
 }
 
 .familyDetail {
@@ -172,26 +183,56 @@ li button:active:not(:disabled) {
 }
 
 .familyDetail input {
-    border: 1px solid var(--color-surface-container-lowest);
+    border: 1px solid var(--color-outline-variant);
     border-radius: 12px;
     padding: 4px 8px;
     color: var(--color-on-surface);
+    background-color: var(--color-surface-container-lowest);
+}
+
+.familyDetail input:focus {
+    outline: none;
+    border-color: var(--color-primary);
 }
 
 .familyDetail>form>button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.7rem;
-    font-weight: 500;
-    background-color: var(--color-outline-variant);
-    color: var(--color-on-surface);
+    font-size: 0.75rem;
+    font-weight: 600;
+    background-color: var(--color-primary);
+    color: var(--color-surface-container-lowest);
 }
 
 .familyDetail>form>button:disabled {
-    background-color: var(--color-outline-variant);
-    color: var(--color-on-surface-variant);
-    font-size: 0.7rem;
+    background-color: var(--color-matcha-light);
+    color: var(--color-primary);
+    font-size: 0.75rem;
+}
+
+.deleteFamilyBtn {
+    width: calc(100% - 16px);
+    margin: 10px 8px 6px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background-color: #FDF0EE;
+    color: #B9382C;
+    border: 1px solid #F3C6C0;
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+.deleteFamilyBtn:hover:not(:disabled) {
+    background-color: #C94A3D;
+    border-color: #C94A3D;
+    color: #FFFFFF;
+    filter: none;
+}
+
+.deleteFamilyBtn:disabled {
+    opacity: 0.65;
+    cursor: wait;
 }
 
 @media (min-width: 640px) {

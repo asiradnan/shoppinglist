@@ -69,6 +69,50 @@ function showAlertDialog({ title = "Notice", message = "", buttonText = "OK", va
     })
 }
 
+function showConfirmDialog({ title = "Are you sure?", message = "", confirmText = "Confirm", cancelText = "Cancel", variant = "error" } = {}) {
+    return new Promise((resolve) => {
+        const dialog = document.createElement("dialog")
+        dialog.className = "appDialog"
+        dialog.setAttribute("closedby", "any")
+        const icon = variant === "error" ? "⚠️" : "✓"
+        dialog.innerHTML = `
+            <form method="dialog" class="appDialogForm">
+                <div class="appDialogIcon ${variant}">${icon}</div>
+                <h3 class="appDialogTitle"></h3>
+                <p class="appDialogMessage"></p>
+                <div class="appDialogActions">
+                    <button type="button" class="appDialogCancel"></button>
+                    <button type="submit" class="appDialogConfirm ${variant === "error" ? "danger" : ""}"></button>
+                </div>
+            </form>
+        `
+        dialog.querySelector(".appDialogTitle").textContent = title
+        dialog.querySelector(".appDialogMessage").textContent = message
+        const cancelBtn = dialog.querySelector(".appDialogCancel")
+        const confirmBtn = dialog.querySelector(".appDialogConfirm")
+        cancelBtn.textContent = cancelText
+        confirmBtn.textContent = confirmText
+
+        let confirmed = false
+        cancelBtn.addEventListener("click", () => {
+            dialog.close()
+        })
+        dialog.querySelector("form").addEventListener("submit", () => {
+            confirmed = true
+        })
+        dialog.addEventListener("click", (e) => {
+            if (e.target === dialog) dialog.close()
+        })
+        dialog.addEventListener("close", () => {
+            dialog.remove()
+            resolve(confirmed)
+        })
+
+        document.body.appendChild(dialog)
+        dialog.showModal()
+    })
+}
+
 function showCostDialog(itemName) {
     return new Promise((resolve) => {
         const dialog = document.createElement("dialog")

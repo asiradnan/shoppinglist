@@ -219,6 +219,60 @@ function displayFamilies() {
 				})
 				familyDetailDiv.appendChild(inviteFormHeader)
 				familyDetailDiv.appendChild(inviteForm)
+
+				const deleteFamilyBtn = document.createElement("button")
+				deleteFamilyBtn.type = "button"
+				deleteFamilyBtn.classList.add("deleteFamilyBtn")
+				deleteFamilyBtn.textContent = "Delete Family"
+				deleteFamilyBtn.addEventListener("click", async () => {
+					const confirmed = await showConfirmDialog({
+						title: `Delete "${family.name}"?`,
+						message: "This will permanently remove this family for all members.",
+						confirmText: "Delete",
+						cancelText: "Cancel",
+						variant: "error"
+					})
+					if (!confirmed) return
+					deleteFamilyBtn.disabled = true
+					deleteFamilyBtn.textContent = "Deleting..."
+					try {
+						const response = await deleteFamily(family.id)
+						if (!response.ok) {
+							let errorMessage = "Something went wrong."
+							try {
+								const errData = await response.json()
+								errorMessage = errData.detail || errData.error || errorMessage
+							} catch (_) { }
+							await showAlertDialog({
+								title: "Couldn't Delete Family",
+								message: errorMessage,
+								variant: "error"
+							})
+							deleteFamilyBtn.disabled = false
+							deleteFamilyBtn.textContent = "Delete Family"
+							return
+						}
+						families = families.filter((f) => f.id !== family.id)
+						const storedFamily = JSON.parse(localStorage.getItem("family"))
+						if (storedFamily && storedFamily.id === family.id) {
+							if (families.length > 0) {
+								localStorage.setItem("family", JSON.stringify({ id: families[0].id, name: families[0].name }))
+							} else {
+								localStorage.removeItem("family")
+							}
+						}
+						displayFamilies()
+					} catch (err) {
+						await showAlertDialog({
+							title: "Couldn't Delete Family",
+							message: "Network error. Please try again.",
+							variant: "error"
+						})
+						deleteFamilyBtn.disabled = false
+						deleteFamilyBtn.textContent = "Delete Family"
+					}
+				})
+				familyDetailDiv.appendChild(deleteFamilyBtn)
 			}
 			container.appendChild(div)
 			const moreText = document.createElement("span")
@@ -264,6 +318,18 @@ async function updateFamily(toBeUpdatedFamily) {
 	})
 	const data = await response.json()
 	return data
+}
+
+async function deleteFamily(familyId) {
+	const response = await fetch(`${API_URL}/families/${familyId}/`, {
+		method: "DELETE",
+		headers: {
+			'Content-Type': 'application/json',
+			'X-CSRFToken': getCookie()
+		},
+		credentials: "include"
+	})
+	return response
 }
 
 fetchFamilies()

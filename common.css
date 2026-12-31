@@ -385,6 +385,16 @@ dialog.appDialog::backdrop {
   color: var(--color-surface-container-lowest);
 }
 
+.appDialogConfirm.danger {
+  background-color: #C94A3D;
+  color: #FFFFFF;
+}
+
+.appDialogConfirm.danger:hover:not(:disabled) {
+  background-color: #B03A2E;
+  filter: none;
+}
+
 @media (min-width: 640px) {
   header {
     width: min(100% - 48px, 760px);
